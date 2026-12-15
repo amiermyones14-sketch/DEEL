@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ديل | منصة الإعلانات المبوبة والصفقات</title>
+    <link rel="icon" href="https://c1.staticflickr.com/5/4034/4676118671_9e9e1605cf_b.jpg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+        .masonry-grid { column-count: 1; column-gap: 1rem; }
+        @media (min-width: 640px) { .masonry-grid { column-count: 2; } }
+        @media (min-width: 1024px) { .masonry-grid { column-count: 3; } }
+        .masonry-item { break-inside: avoid; margin-bottom: 1rem; }
+        .chat-button { transition: background-color 0.2s; }
+        .chat-button:hover { background-color: #03D95E; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <!-- Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <img src="https://c1.staticflickr.com/5/4034/4676118671_9e9e1605cf_b.jpg" alt="Deal Logo" class="w-8 h-8 rounded-full object-cover">
+                <span class="text-2xl font-bold text-teal-600">ديل <span class="text-sm font-normal text-slate-500">DEAL</span></span>
+            </div>
+            
+            <button onclick="toggleModal('addAdModal')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-6 rounded-full shadow-lg shadow-teal-500/20 transition-all transform hover:scale-105 flex items-center gap-2">
+                <span>+</span> إضافة إعلان
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero / Search Section -->
+    <section class="relative bg-gradient-to-br from-slate-900 to-slate-900 via-teal-900 text-white py-20 px-4 overflow-hidden">
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold mb-6 leading-tight">
+                لاقي اللي بتدور عليه.. <br><span class="text-teal-400">واكسب ديل جديد!</span>
+            </h1>
+            <p class="text-slate-300 text-lg sm:text-xl mb-10 max-w-2xl mx-auto">
+                السوق المفتوح الأول للمقابلات والصفقات المضمونة في منطقتك.
+            </p>
+
+            <!-- Floating Search Bar -->
+            <div class="bg-white p-3 rounded-2xl shadow-2xl max-w-2xl mx-auto flex flex-col sm:flex-row gap-3">
+                <input type="text" id="searchInput" oninput="filterAds()" placeholder="ابحث باسم المنتج، القسم، أو المكان..." class="flex-grow p-3 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-slate-50">
+                <select id="locationFilter" onchange="filterAds()" class="p-3 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 bg-slate-50">
+                    <option value="">كل المحافظات</option>
+                    <option value="القاهرة">القاهرة</option>
+                    <option value="الجيزة">الجيزة</option>
+                    <option value="الإسكندرية">الإسكندرية</option>
+                    <option value="المنصورة">المنصورة</option>
+                    <option value="طنطا">طنطا</option>
+                </select>
+                <button onclick="filterAds()" class="bg-gradient-to-r from-teal-500 to-emerald-600 hover:opacity-95 text-white font-bold py-3 px-6 rounded-xl transition shadow-md">
+                    بحث
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Strip -->
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 overflow-x-auto">
+        <div class="flex items-center gap-4 min-w-max pb-2">
+            <button onclick="filterByCategory('')" class="cat-btn px-6 py-2.5 bg-teal-600 text-white font-bold rounded-full shadow-md transition">الكل</button>
+            <button onclick="filterByCategory('سيارات')" class="cat-btn px-6 py-2.5 bg-white text-slate-600 font-bold rounded-full shadow border border-slate-200 hover:border-teal-500 transition">🚗 سيارات ومركبات</button>
+            <button onclick="filterByCategory('عقارات')" class="cat-btn px-6 py-2.5 bg-white text-slate-600 font-bold rounded-full shadow border border-slate-200 hover:border-teal-500 transition">🏢 عقارات</button>
+            <button onclick="filterByCategory('إلكترونيات')" class="cat-btn px-6 py-2.5 bg-white text-slate-600 font-bold rounded-full shadow border border-slate-200 hover:border-teal-500 transition">💻 إلكترونيات</button>
+            <button onclick="filterByCategory('موبايلات')" class="cat-btn px-6 py-2.5 bg-white text-slate-600 font-bold rounded-full shadow border border-slate-200 hover:border-teal-500 transition">📱 موبايلات</button>
+            <button onclick="filterByCategory('أثاث')" class="cat-btn px-6 py-2.5 bg-white text-slate-600 font-bold rounded-full shadow border border-slate-200 hover:border-teal-500 transition">🛋️ أثاث وموبيليا</button>
+        </div>
+    </nav>
+
+    <!-- Ads Feed -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-[500px]">
+        <div id="adsContainer" class="masonry-grid">
+            <!-- Ads dynamically injected -->
+        </div>
+    </main>
+
+    <!-- Product Detail Modal -->
+    <div id="detailModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative">
+            <button onclick="toggleModal('detailModal')" class="absolute top-4 left-4 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600">✕</button>
+            <div id="detailContent"></div>
+        </div>
+    </div>
+
+    <!-- Add Ad Modal -->
+    <div id="addAdModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative">
+            <button onclick="toggleModal('addAdModal')" class="absolute top-4 left-4 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600">✕</button>
+            <h2 class="text-2xl font-bold mb-6 text-slate-800">إضافة إعلان جديد</h2>
+            <form id="adForm" onsubmit="saveAd(event)" class="space-y-4">
+                <input type="text" id="adTitle" placeholder="عنوان الإعلان" required class="w-full p-3 rounded-xl border border-slate-200">
+                <select id="adCategory" class="w-full p-3 rounded-xl border border-slate-200 bg-white">
+                    <option value="سيارات">سيارات ومركبات</option>
+                    <option value="عقارات">عقارات</option>
+                    <option value="إلكترونيات">إلكترونيات</option>
+                    <option value="موبايلات">موبايلات</option>
+                    <option value="أثاث">أثاث وموبيليا</option>
+                </select>
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="number" id="adPrice" placeholder="السعر (ج.م)" required class="w-full p-3 rounded-xl border border-slate-200">
+                    <input type="text" id="adLocation" placeholder="المحافظة/المنطقة" required class="w-full p-3 rounded-xl border border-slate-200">
+                </div>
+                <input type="text" id="adMeetingPlace" placeholder="مكان المقابلة المفضل (مثال: محطة مترو التحرير)" required class="w-full p-3 rounded-xl border border-slate-200">
+                <input type="text" id="adImage" placeholder="رابط الصورة (URL)" required class="w-full p-3 rounded-xl border border-slate-200">
+                <input type="text" id="adPhone" placeholder="رقم الهاتف (للتواصل)" required class="w-full p-3 rounded-xl border border-slate-200">
+                <textarea id="adDescription" placeholder="تفاصيل المنتج والملاحظات" rows="4" required class="w-full p-3 rounded-xl border border-slate-200"></textarea>
+                <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3.5 rounded-xl shadow-lg transition">نشر الإعلان</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-white py-12 mt-20">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="flex justify-center items-center gap-2 mb-4">
+                <img src="https://c1.staticflickr.com/5/4034/4676118671_9e9e1605cf_b.jpg" alt="Deal Logo" class="w-8 h-8 rounded-full">
+                <span class="text-xl font-bold text-teal-400">ديل DEAL</span>
+            </div>
+            <p class="text-slate-400 text-sm">منصة ديل للإعلانات المبوبة والمقابلات الآمنة. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+
+    <script>
+        let ads = [
+            {
+                id: 1, title: 'سيارة هيونداي النترا بحالة ممتازة', price: '450,000', location: 'القاهرة', category: 'سيارات',
+                image: 'https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=800&q=80',
+                phone: '01012345678', meetingPlace: 'محطة مترو الشهداء - وسط البلد',
+                description: 'السيارة بحالة الزيرو، الموتور يعمل بكفاءة، فبريكا دواخل. المعاينة للجادين فقط.', date: '14 ديسمبر 2026'
+            },
+            {
+                id: 2, title: 'شقة 120 متر في المعادي', price: '1,200,000', location: 'الجيزة', category: 'عقارات',
+                image: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80',
+                phone: '01122334455', meetingPlace: 'أمام بنك مصر - شارع 9 المعادي',
+                description: 'شقة تشطيب سوبر لوكس، 3 غرف وصالة، الدور الثالث، أسانسير، مدفوع كامل عدادات المرافق.', date: '14 ديسمبر 2026'
+            },
+            {
+                id: 3, title: 'أيفون 15 برو ماكس 256 جيجا', price: '52,000', location: 'الإسكندرية', category: 'موبايلات',
+                image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=800&q=80',
+                phone: '01234567890', meetingPlace: 'مول سان ستيفانو - كافيه كوستا',
+                description: 'الجهاز بحالة الزيرو مع الكرتونة والشاحن، صحة البطارية 99%.', date: '14 ديسمبر 2026'
+            }
+        ];
+
+        let selectedCategory = '';
+
+        function renderAds() {
+            const container = document.getElementById('adsContainer');
+            container.innerHTML = '';
+            
+            const filtered = ads.filter(ad => {
+                const matchesCat = !selectedCategory || ad.category === selectedCategory;
+                return matchesCat;
+            });
+
+            filtered.forEach(ad => {
+                container.innerHTML += `
+                    <div class="masonry-item bg-white rounded-2xl overflow-hidden shadow border border-slate-100 hover:shadow-xl transition flex flex-col cursor-pointer" onclick="openDetails(${ad.id})">
+                        <img src="${ad.image}" alt="${ad.title}" class="w-full h-48 sm:h-56 object-cover bg-slate-200">
+                        <div class="p-4 flex-grow flex flex-col justify-between">
+                            <div>
+                                <span class="bg-teal-50 text-teal-600 text-xs px-2.5 py-1 rounded-full font-bold mb-2 inline-block">${ad.category}</span>
+                                <h3 class="font-bold text-slate-800 text-base mb-1 line-clamp-2">${ad.title}</h3>
+                                <p class="text-teal-600 font-extrabold text-lg">${ad.price} <span class="text-xs text-slate-400 font-normal">ج.م</span></p>
+                            </div>
+                            <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400">
+                                <span>📍 ${ad.location}</span>
+                                <span>${ad.date}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filterAds() {
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase();
+            const location = document.getElementById('locationFilter').value;
+            const container = document.getElementById('adsContainer');
+            container.innerHTML = '';
+
+            const filtered = ads.filter(ad => {
+                const matchesCat = !selectedCategory || ad.category === selectedCategory;
+                const matchesLoc = !location || ad.location === location;
+                const matchesText = ad.title.toLowerCase().includes(searchQuery) || ad.description.toLowerCase().includes(searchQuery);
+                return matchesCat && matchesLoc && matchesText;
+            });
+
+            filtered.forEach(ad => {
+                container.innerHTML += `
+                    <div class="masonry-item bg-white rounded-2xl overflow-hidden shadow border border-slate-100 transition flex flex-col cursor-pointer" onclick="openDetails(${ad.id})">
+                        <img src="${ad.image}" alt="${ad.title}" class="w-full h-48 sm:h-56 object-cover bg-slate-200">
+                        <div class="p-4 flex-grow flex flex-col justify-between">
+                            <div>
+                                <span class="bg-teal-50 text-teal-600 text-xs px-2.5 py-1 rounded-full font-bold mb-2 inline-block">${ad.category}</span>
+                                <h3 class="font-bold text-slate-800 text-base mb-1">${ad.title}</h3>
+                                <p class="text-teal-600 font-extrabold text-lg">${ad.price} <span class="text-xs text-slate-400 font-normal">ج.م</span></p>
+                            </div>
+                            <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-100 text-xs text-slate-400">
+                                <span>📍 ${ad.location}</span>
+                                <span>${ad.date}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filterByCategory(category) {
+            selectedCategory = category;
+            const buttons = document.querySelectorAll('.cat-btn');
+            buttons.forEach(btn => {
+                btn.className = 'cat-btn px-6 py-2.5 bg-white text-slate-600 font-bold rounded-full shadow border border-slate-200 hover:border-teal-500 transition';
+            });
+            event.target.className = 'cat-btn px-6 py-2.5 bg-teal-600 text-white font-bold rounded-full shadow-md transition';
+            filterAds();
+        }
+
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.toggle('hidden');
+        }
+
+        function openDetails(id) {
+            const ad = ads.find(a => a.id === id);
+            if (!ad) return;
+
+            const modalContent = document.getElementById('detailContent');
+            const phoneClean = ad.phone.replace(/^0/, '20');
+
+            modalContent.innerHTML = `
+                <img src="${ad.image}" alt="${ad.title}" class="w-full h-64 object-cover rounded-2xl mb-4">
+                <span class="bg-teal-50 text-teal-600 text-sm px-3 py-1 rounded-full font-bold">${ad.category}</span>
+                <h2 class="text-2xl font-bold text-slate-800 mt-2 mb-1">${ad.title}</h2>
+                <div class="flex justify-between items-center my-4">
+                    <p class="text-teal-600 font-extrabold text-2xl">${ad.price} <span class="text-sm text-slate-400">ج.م</span></p>
+                    <span class="text-slate-500">📍 ${ad.location}</span>
+                </div>
+                
+                <div class="bg-amber-50 border-r-4 border-amber-500 p-4 rounded-r-xl mb-6">
+                    <p class="font-bold text-amber-800 text-sm mb-1">⚠️ تنبيه أمان المقابلة:</p>
+                    <p class="text-xs text-amber-900">${ad.meetingPlace}</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-xl mb-6">
+                    <h4 class="font-bold text-slate-700 mb-2">تفاصيل الإعلان:</h4>
+                    <p class="text-slate-600 text-sm leading-relaxed">${ad.description}</p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <a href="tel:${ad.phone}" class="flex-grow bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-6 rounded-xl transition text-center shadow">اتصال بالبائع</a>
+                    <a href="https://wa.me/${phoneClean}?text=أنا مهتم بإعلانك على ديل: ${encodeURIComponent(ad.title)}" target="_blank" class="flex-grow chat-button bg-[#25D366] text-white font-bold py-3 px-6 rounded-xl transition text-center shadow flex items-center justify-center gap-2">
+                        <span>💬</span> محادثة واتساب
+                    </a>
+                </div>
+            `;
+            toggleModal('detailModal');
+        }
+
+        function saveAd(event) {
+            event.preventDefault();
+            const newAd = {
+                id: Date.now(),
+                title: document.getElementById('adTitle').value,
+                category: document.getElementById('adCategory').value,
+                price: document.getElementById('adPrice').value,
+                location: document.getElementById('adLocation').value,
+                meetingPlace: document.getElementById('adMeetingPlace').value,
+                image: document.getElementById('adImage').value,
+                phone: document.getElementById('adPhone').value,
+                description: document.getElementById('adDescription').value,
+                date: '14 ديسمبر 2026'
+            };
+
+            ads.unshift(newAd);
+            filterAds();
+            toggleModal('addAdModal');
+            document.getElementById('adForm').reset();
+        }
+
+        renderAds();
+    </script>
+</body>
+</html>
